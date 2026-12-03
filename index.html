@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF9F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小步前進">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>小步前進｜拖延症救星</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section class="page" id="page-today" data-page="today">
+    <div class="topbar"><button class="fbpill" data-fb="1">💬 回饋／許願</button></div>
+    <header class="top">
+      <div class="ringbox">
+        <svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="50" class="rtrack"/><circle cx="60" cy="60" r="50" class="rbar" id="todayBar" transform="rotate(-90 60 60)"/></svg>
+        <div class="rnum"><b id="todayDone">0</b><small>/<span id="todayTotal">0</span></small></div>
+      </div>
+      <div class="toptext"><h1>今天的小步驟</h1><p id="cheer">先動一小步就好。</p></div>
+    </header>
+    <div id="hero"></div>
+    <h2 class="sec">今日時間軸</h2>
+    <div id="timeline"></div>
+  </section>
+
+  <section class="page" id="page-focus" data-page="focus">
+    <h1 class="ptitle">專注一步</h1>
+    <div id="focusEmpty" class="card empty" hidden></div>
+    <div id="focusBody">
+      <p class="eyebrow">現在只要做這一步</p>
+      <div class="bigring">
+        <svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" class="rtrack"/><circle cx="110" cy="110" r="96" class="rbar" id="focusBar" transform="rotate(-90 110 110)"/></svg>
+        <div class="bigtime"><b id="fTime">05:00</b><small id="fState">準備好就按開始</small></div>
+      </div>
+      <h2 class="fstep" id="fStep"></h2>
+      <p class="ftask" id="fTask"></p>
+      <div class="wheelcard"><span>這一步要幾分鐘</span><div class="wheelwrap"><div id="focusWheel"></div></div></div>
+      <div class="frow">
+        <button class="btn ink" id="fStart">開始</button>
+        <button class="btn ghost" id="fPlus">+5 分鐘</button>
+      </div>
+      <div class="frow">
+        <button class="btn lime" id="fDone">我完成了！</button>
+        <button class="btn ghost" id="fSkip">跳過先做下一步</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-split" data-page="split">
+    <h1 class="ptitle">拖延急救箱</h1>
+    <p class="lead">把讓人頭疼的大任務，拆成 3 到 5 分鐘就能完成的小動作。</p>
+    <div class="card">
+      <label class="lbl" for="bigInput">最讓你頭疼的任務是？</label>
+      <input id="bigInput" class="input" type="text" placeholder="例如：整理房間、寫簡報…" enterkeyhint="go" autocomplete="off">
+      <button class="btn ink wide" id="splitBtn">自動拆成小步驟</button>
+    </div>
+    <h2 class="sec">常見拖延範本</h2>
+    <div class="chips" id="tplChips"></div>
+    <div id="draft"></div>
+  </section>
+
+  <section class="page" id="page-wins" data-page="wins">
+    <h1 class="ptitle">小勝利</h1>
+    <div class="stats" id="stats"></div>
+    <div class="fbcard"><div><b>想要新功能或新 App？</b><small>告訴我，許願成真第一個通知你</small></div><button class="btn lime" data-fb="1">💬 去許願</button></div>
+    <h2 class="sec">鼓勵徽章</h2>
+    <div class="badges" id="badges"></div>
+  </section>
+</main>
+
+<div id="qaBackdrop"></div>
+<div id="qa">
+  <button class="qb" data-act="split"><i>✂️</i>拆大任務</button>
+  <button class="qb" data-act="five"><i>⚡</i>馬上 5 分鐘</button>
+  <button class="qb" data-act="note"><i>✏️</i>記件小事</button>
+</div>
+
+<nav id="nav" aria-label="主選單">
+  <div class="track">
+    <i class="slider"></i>
+    <button class="ni" data-tab="today" aria-label="今日"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="4"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span>今日</span></button>
+    <button class="ni" data-tab="focus" aria-label="專注"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><span>專注</span></button>
+    <button id="fab" aria-label="快捷操作" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ni" data-tab="split" aria-label="拆任務"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h10"/><path d="M17 4l3 2-3 2"/></svg><span>拆任務</span></button>
+    <button class="ni" data-tab="wins" aria-label="小勝利"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg><span>小勝利</span></button>
+  </div>
+</nav>
+<div id="sheetWrap"><div id="sheetBg"></div><div id="sheet"></div></div>
+<div id="toast"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
