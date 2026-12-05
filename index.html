@@ -17,13 +17,13 @@
 <body>
 <main id="app">
   <section class="page" id="page-today" data-page="today">
-    <div class="topbar"><button class="fbpill" data-fb="1">💬 回饋／許願</button></div>
+    <div class="topbar"><span class="visit-pill" data-visit-wrap hidden>👀 累積造訪 <b data-visit-total>0</b> 人次</span><button class="fbpill" data-fb="1">💬 回饋／許願</button></div>
     <header class="top">
       <div class="ringbox">
         <svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="50" class="rtrack"/><circle cx="60" cy="60" r="50" class="rbar" id="todayBar" transform="rotate(-90 60 60)"/></svg>
         <div class="rnum"><b id="todayDone">0</b><small>/<span id="todayTotal">0</span></small></div>
       </div>
-      <div class="toptext"><h1>今天的小步驟</h1><p id="cheer">先動一小步就好。</p></div>
+      <div class="toptext"><h1 id="homeTitle" aria-label="今天的小步驟">今天的小步驟</h1><p id="cheer">先動一小步就好。</p></div>
     </header>
     <div id="hero"></div>
     <h2 class="sec">今日時間軸</h2>

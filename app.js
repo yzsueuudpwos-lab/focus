@@ -69,10 +69,10 @@ function renderRing(){let tot=0,dn=0;S.tasks.forEach(t=>t.steps.forEach(s=>{tot+
  else if(r>=.66)m='快到終點了，再一小步！';else if(r>=.33)m='節奏出來了，繼續保持。';else if(dn>0)m='起步成功，最難的已經過去了。';
  $('#cheer').textContent=m;}
 function renderHero(){const c=current(),h=$('#hero');
- if(!c){h.innerHTML=`<div class="card empty"><p>${S.tasks.length?'今天的步驟都完成了！':'目前沒有待做的步驟。'}</p><button class="btn ink wide" data-go="split">去拆一個新任務</button></div>`;return;}
+ if(!c){h.innerHTML=`<div class="card empty"><p>${S.tasks.length?'今天的步驟都完成了！':'目前沒有待做的步驟。'}</p><button class="btn ink wide sheen auto-sheen" data-go="split">去拆一個新任務</button></div>`;return;}
  h.innerHTML=`<div class="hero"><span class="tag">${esc(c.t.title)}</span><h3>現在只要做這一步</h3>
  <p class="step">${esc(c.s.text)}</p><p class="meta">預估 ${c.s.min} 分鐘・一次只看這一步</p>
- <div class="hrow" id="heroRow"><button class="btn lime" data-act="startFocus">開始倒數</button><button class="btn ghost donebtn" id="heroDone"><span class="t">完成這一步</span>${CHECK.replace('<path','<path')}</button></div></div>`;
+ <div class="hrow" id="heroRow"><button class="btn lime sheen auto-sheen" data-act="startFocus">開始倒數</button><button class="btn ghost donebtn" id="heroDone"><span class="t">完成這一步</span>${CHECK.replace('<path','<path')}</button></div></div>`;
  $('#heroDone').dataset.sid=c.s.id;}
 function renderTimeline(){
  const tl=$('#timeline');
@@ -334,10 +334,73 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(b
  window.__a2hsRepaint=paint;
 })();
 
+
+/* 8g 首頁動效：打字機、造訪人次數字滾動（不改功能邏輯） */
+const reducedFx=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function typewriter(el,opts){
+  if(!el)return;
+  const html=el.getAttribute('data-tw')||el.innerHTML;
+  el.setAttribute('data-tw',html);
+  const plain=html.replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ');
+  el.setAttribute('aria-label',el.getAttribute('aria-label')||plain);
+  if(reducedFx()){el.innerHTML=html;return;}
+  const tokens=[];html.replace(/<[^>]+>|[^<]/g,m=>tokens.push(m));
+  const caret=document.createElement('span');caret.className='tw-caret';caret.setAttribute('aria-hidden','true');
+  let i=0,buf='',n=0;
+  const delay=(opts&&opts.delay)||(window.__FX_TW_DELAY||55);
+  const freezeAt=window.__FX_TW_FREEZE_AT;
+  const done=opts&&opts.done;
+  (function tick(){
+    if(i>=tokens.length){
+      el.innerHTML=html;
+      if(done)done();
+      return;
+    }
+    const tok=tokens[i++];buf+=tok;
+    if(tok.charAt(0)==='<'){tick();return;}
+    n++;
+    el.innerHTML=buf;el.appendChild(caret);
+    if(freezeAt&&n>=freezeAt)return;
+    setTimeout(tick,delay);
+  })();
+}
+function countTo(el,to,dur){
+  if(!el)return;
+  const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+  const from=parseInt(String(el.textContent||'0').replace(/\D/g,''),10)||0;
+  if(reducedFx()||from===to){el.textContent=fmt(to);return;}
+  const t0=performance.now();dur=dur||300;
+  (function step(t){
+    const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=fmt(from+(to-from)*e);
+    if(p<1)requestAnimationFrame(step);
+  })(t0);
+}
+function showVisits(d){
+  if(!d||typeof d.total!=='number'||d.total<=0)return;
+  $$('[data-visit-wrap]').forEach(w=>{w.hidden=false;w.classList.add('is-ready');});
+  $$('[data-visit-total]').forEach(el=>countTo(el,d.total,300));
+}
+function loadFocusVisits(){
+  const demo=window.__FOCUS_PREVIEW_VISITS__;
+  if(demo&&typeof demo.total==='number'){showVisits(demo);return;}
+  const preview=!!window.FOCUS_PREVIEW;
+  let last=0;try{last=parseInt(localStorage.getItem('focus_visit_ts')||'0',10);}catch(e){}
+  const now=Date.now();
+  const shouldPost=!preview&&(now-last>10*60*1000);
+  const req=shouldPost
+    ?fetch(API+'/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site:'focus'})})
+    :fetch(API+'/visit?site=focus');
+  req.then(r=>{if(!r.ok)throw 0;if(shouldPost){try{localStorage.setItem('focus_visit_ts',String(now));}catch(e){}}return r.json();})
+    .then(showVisits).catch(()=>{});
+}
+
 /* 啟動 */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.focus&&S.focus.endAt)tickLast=Date.now();});
 $$('.page').forEach(p=>p.classList.remove('active'));
 switchTab('today');
+typewriter($('#homeTitle'));
+loadFocusVisits();
 setTimeout(placeSlider,100);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeSlider);
 window.__focusApp={state:()=>S};
