@@ -285,28 +285,35 @@ function paintFb(){$$('#sheet [data-ft]').forEach(b=>b.classList.toggle('on',b.d
  <span class="fl">Email 或 LINE ${need?'（必填）':'（選填）'}</span><input id="fbContact" class="input" type="text" maxlength="120" autocomplete="off" placeholder="${need?'上架時通知你':'想被通知再填'}">
  <p class="hint">只用來通知上架或許願成真，不會公開。</p>
  <input class="hp" id="fbHp" tabindex="-1" autocomplete="off" aria-hidden="true">
- <button class="btn ink wide" id="fbSend">送出</button>`;
+ <button class="btn ink wide" id="fbSend">送出</button>
+ <a class="btn wide" id="fbLineBtn" href="https://lin.ee/sp7xKD6" target="_blank" rel="noopener noreferrer" style="margin-top:8px;background:#06C755;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">💬 直接加宇智速官方 LINE（@551nbgfj）</a>`;
  $$('#fbBody [data-k]').forEach(b=>b.onclick=()=>{fbKind=b.dataset.k;paintFb();});
  $$('#fbBody [data-r]').forEach(b=>b.onclick=()=>{fbRate=fbRate===+b.dataset.r?0:+b.dataset.r;$$('#fbBody [data-r]').forEach(x=>x.classList.toggle('on',+x.dataset.r===fbRate));});
  ['fbTitle','fbNick','fbContact'].forEach(id=>{const i=$('#'+id);i&&bindEnter(i,()=>i.blur());});
  $('#fbSend').onclick=sendFb;}
 async function sendFb(){const btn=$('#fbSend');if(btn.disabled)return;
  const g=id=>($('#'+id)||{value:''}).value.trim();
- const p={kind:fbKind,rating:fbRate||null,title:g('fbTitle'),content:g('fbText'),nickname:g('fbNick'),contact:g('fbContact'),website:g('fbHp'),want_notify:g('fbContact')?1:0};
+ const p={kind:fbKind,rating:fbRate||null,title:g('fbTitle'),content:g('fbText'),nickname:g('fbNick'),contact:g('fbContact'),website:g('fbHp')};
+ if(p.website)return;
  if(fbKind!=='early_access'&&!p.title&&!p.content){toast('先寫點內容喔');return;}
  if(fbKind==='early_access'&&!p.contact){toast('留個 Email 或 LINE 才通知得到你');return;}
+ const kindTag=fbKind==='wish'?'【許願】':(fbKind==='early_access'?'【上架通知】':'【回饋建議】');
+ const parts=[kindTag+(p.title||'')];
+ if(p.content)parts.push(p.content);
+ if(p.rating)parts.push('評分：'+p.rating+'/5');
+ if(p.nickname)parts.push('（'+p.nickname+'）');
+ const wishText=parts.join('\n').trim().slice(0,1000);
  btn.disabled=true;btn.textContent='送出中…';
- try{const r=await fetch(API+'/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});const j=await r.json();
-  if(!r.ok||!j.ok)throw new Error(j.error||'失敗');
+ try{
+  await window.YZSU_SHARED_WISH.submitWish({site:'小步前進',siteUrl:window.location.href,wish:wishText,contact:p.contact});
   const[x,y]=center(btn);burst(x,y,36);fbRate=0;
-  $('#fbBody').innerHTML='<div class="card empty" style="margin-top:6px"><div style="font-size:46px">🎉</div><h3 style="margin:6px 0">謝謝你！</h3><p>我收到了，會認真看。'+(p.contact?'有消息第一個通知你。':'')+'</p><button class="btn ink wide" id="fbClose">好</button></div>';
+  $('#fbBody').innerHTML='<div class="card empty" style="margin-top:6px"><div style="font-size:46px">🎉</div><h3 style="margin:6px 0">謝謝你！</h3><p>已送進宇智速共用許願池，我會認真看。'+(p.contact?'有消息第一個通知你。':'')+'</p><a class="btn wide" href="https://lin.ee/sp7xKD6" target="_blank" rel="noopener noreferrer" style="margin:8px 0;background:#06C755;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">💬 加宇智速官方 LINE</a><button class="btn ink wide" id="fbClose">好</button></div>';
   $('#fbClose').onclick=closeSheet;
- }catch(e){btn.disabled=false;btn.textContent='送出';toast(e.message&&e.message!=='Failed to fetch'?e.message:'網路不太順，等一下再試');}}
+ }catch(e){btn.disabled=false;btn.textContent='送出';toast('送出失敗，請稍後再試，或直接點下方按鈕加官方 LINE');}}
 async function loadWishes(){const box=$('#wl');
- try{const r=await fetch(API+'/wishes');const list=await r.json();const v=voted();
+ try{const list=await window.YZSU_SHARED_WISH.loadPublicWishes('小步前進');
   if(!list.length){box.innerHTML='<p class="hint">還沒有公開的許願，你來當第一個！</p>';return;}
-  box.innerHTML=list.map(w=>`<div class="wish" data-id="${w.id}"><div class="wt"><b>${esc(w.title)}</b><small>${esc(w.content||'')}</small></div><button class="vote${v.includes(w.id)?' voted':''}" data-id="${w.id}">👍<br><span>${w.votes}</span></button></div>`).join('');
-  $$('#wl .vote').forEach(b=>b.onclick=()=>voteWish(b));
+  box.innerHTML=list.map(w=>`<div class="wish" data-id="${esc(w.id)}"><div class="wt"><b>${esc(w.wish)}</b>${w.reply?'<small>宇智速回覆：'+esc(w.reply)+'</small>':''}</div></div>`).join('');
  }catch(e){box.innerHTML='<p class="hint">許願牆暫時連不上，稍後再試。</p>';}}
 async function voteWish(b){const id=+b.dataset.id,v=voted();if(v.includes(id)){toast('你已經投過囉');return;}
  v.push(id);localStorage.setItem('focus_voted',JSON.stringify(v));
