@@ -270,23 +270,25 @@ addEventListener('scroll',()=>{const y=Math.max(0,scrollY),dy=y-lastY;lastY=y;
 /* 回饋與許願池 */
 const API=(window.FOCUS_API||'api').replace(/\/$/,'');
 const voted=()=>{try{return JSON.parse(localStorage.getItem('focus_voted')||'[]')}catch(e){return[]}};
-let fbTab='write',fbKind='feedback',fbRate=0;
-function openFeedback(tab){fbTab=tab||'write';
+let fbTab='write',fbKind='feedback',fbRate=0,fbCat='wish';
+function openFeedback(tab){fbTab=tab||'write';fbCat='wish';
  sheet(`<div class="seg"><button data-ft="write">寫回饋／許願</button><button data-ft="wall">🔥 許願牆</button></div><div id="fbBody"></div>`,()=>{
   $$('#sheet [data-ft]').forEach(b=>b.onclick=()=>{fbTab=b.dataset.ft;paintFb();});paintFb();});}
 function paintFb(){$$('#sheet [data-ft]').forEach(b=>b.classList.toggle('on',b.dataset.ft===fbTab));
  const body=$('#fbBody');if(fbTab==='wall'){body.innerHTML='<p class="hint" style="margin:0 0 12px">大家許的願，點 👍 幫忙投票，票數越高越優先做！</p><div id="wl"><p class="hint">載入中…</p></div>';loadWishes();return;}
  const need=fbKind==='early_access';
- body.innerHTML=`<div class="kinds">${[['feedback','💡 回饋建議'],['wish','✨ 許願新 App'],['early_access','🔔 上架通知我']].map(k=>`<button data-k="${k[0]}" class="${fbKind===k[0]?'on':''}">${k[1]}</button>`).join('')}</div>
- <span class="fl">這個 App 讓你感覺如何？（選填）</span><div class="rate">${['😣','😕','😐','🙂','🤩'].map((e,i)=>`<button data-r="${i+1}" class="${fbRate===i+1?'on':''}" aria-label="${i+1} 分">${e}</button>`).join('')}</div>
- ${fbKind==='wish'?'<span class="fl">許願標題</span><input id="fbTitle" class="input" type="text" maxlength="60" placeholder="例如：自動提醒繳費" autocomplete="off">':''}
- <span class="fl">${fbKind==='wish'?'想要什麼功能？':fbKind==='early_access'?'想跟我說什麼？（選填）':'哪裡好用、哪裡卡卡的？'}</span><textarea id="fbText" class="input" maxlength="1000" placeholder="寫下你的想法，一句話也可以"></textarea>
+ const col=fbCat==='collab';
+ body.innerHTML=`<div class="yzsu-cat" role="tablist" aria-label="留言類型" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border-radius:99px;background:rgba(0,0,0,.06)"><button type="button" role="tab" data-cat="wish" aria-selected="${!col}" style="min-height:40px;border-radius:99px;font-weight:900;font-size:14px;${col?'':'background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)'}">💡 許願／建議</button><button type="button" role="tab" data-cat="collab" aria-selected="${col}" style="min-height:40px;border-radius:99px;font-weight:900;font-size:14px;${col?'background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)':''}">🤝 合作洽談</button></div>`+(col?'':`<div class="kinds">${[['feedback','💡 回饋建議'],['wish','✨ 許願新 App'],['early_access','🔔 上架通知我']].map(k=>`<button data-k="${k[0]}" class="${fbKind===k[0]?'on':''}">${k[1]}</button>`).join('')}</div>`)+
+ (col?'':`<span class="fl">這個 App 讓你感覺如何？（選填）</span>`)+`<div class="rate" ${col?'hidden':''}>${['😣','😕','😐','🙂','🤩'].map((e,i)=>`<button data-r="${i+1}" class="${fbRate===i+1?'on':''}" aria-label="${i+1} 分">${e}</button>`).join('')}</div>
+ ${!col&&fbKind==='wish'?'<span class="fl">許願標題</span><input id="fbTitle" class="input" type="text" maxlength="60" placeholder="例如：自動提醒繳費" autocomplete="off">':''}
+ <span class="fl">${col?'合作洽談留言':fbKind==='wish'?'想要什麼功能？':fbKind==='early_access'?'想跟我說什麼？（選填）':'哪裡好用、哪裡卡卡的？'}</span><textarea id="fbText" class="input" maxlength="1000" placeholder="${col?'想討論客製網站、AI 自動化、異業合作或其他商業想法，歡迎留言…':'寫下你的想法，一句話也可以'}"></textarea>
  <span class="fl">暱稱（選填）</span><input id="fbNick" class="input" type="text" maxlength="30" autocomplete="off">
- <span class="fl">Email 或 LINE ${need?'（必填）':'（選填）'}</span><input id="fbContact" class="input" type="text" maxlength="120" autocomplete="off" placeholder="${need?'上架時通知你':'想被通知再填'}">
+ <span class="fl">${col?'聯絡方式（建議填寫 LINE ID、電話或 Email，方便我們聯繫您）':'Email 或 LINE '+(need?'（必填）':'（選填）')}</span><input id="fbContact" class="input" type="text" maxlength="120" autocomplete="off" placeholder="${col?'LINE ID、電話或 Email':need?'上架時通知你':'想被通知再填'}">
  <p class="hint">只用來通知上架或許願成真，不會公開。</p>
  <input class="hp" id="fbHp" tabindex="-1" autocomplete="off" aria-hidden="true">
- <button class="btn ink wide" id="fbSend">送出</button>
+ <button class="btn ink wide" id="fbSend">${col?'送出合作留言 🤝':'送出'}</button>
  <a class="btn wide" id="fbLineBtn" href="https://lin.ee/sp7xKD6" target="_blank" rel="noopener noreferrer" style="margin-top:8px;background:#06C755;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">💬 直接加宇智速官方 LINE（@551nbgfj）</a>`;
+ $$('#fbBody [data-cat]').forEach(b=>b.onclick=()=>{fbCat=b.dataset.cat;paintFb();});
  $$('#fbBody [data-k]').forEach(b=>b.onclick=()=>{fbKind=b.dataset.k;paintFb();});
  $$('#fbBody [data-r]').forEach(b=>b.onclick=()=>{fbRate=fbRate===+b.dataset.r?0:+b.dataset.r;$$('#fbBody [data-r]').forEach(x=>x.classList.toggle('on',+x.dataset.r===fbRate));});
  ['fbTitle','fbNick','fbContact'].forEach(id=>{const i=$('#'+id);i&&bindEnter(i,()=>i.blur());});
@@ -296,8 +298,8 @@ async function sendFb(){const btn=$('#fbSend');if(btn.disabled)return;
  const p={kind:fbKind,rating:fbRate||null,title:g('fbTitle'),content:g('fbText'),nickname:g('fbNick'),contact:g('fbContact'),website:g('fbHp')};
  if(p.website)return;
  if(fbKind!=='early_access'&&!p.title&&!p.content){toast('先寫點內容喔');return;}
- if(fbKind==='early_access'&&!p.contact){toast('留個 Email 或 LINE 才通知得到你');return;}
- const kindTag=fbKind==='wish'?'【許願】':(fbKind==='early_access'?'【上架通知】':'【回饋建議】');
+ if(fbCat!=='collab'&&fbKind==='early_access'&&!p.contact){toast('留個 Email 或 LINE 才通知得到你');return;}
+ const kindTag=fbCat==='collab'?'【合作洽談】':fbKind==='wish'?'【許願】':(fbKind==='early_access'?'【上架通知】':'【回饋建議】');
  const parts=[kindTag+(p.title||'')];
  if(p.content)parts.push(p.content);
  if(p.rating)parts.push('評分：'+p.rating+'/5');
@@ -305,7 +307,7 @@ async function sendFb(){const btn=$('#fbSend');if(btn.disabled)return;
  const wishText=parts.join('\n').trim().slice(0,1000);
  btn.disabled=true;btn.textContent='送出中…';
  try{
-  await window.YZSU_SHARED_WISH.submitWish({site:'小步前進',siteUrl:window.location.href,wish:wishText,contact:p.contact});
+  await window.YZSU_SHARED_WISH.submitWish({site:'小步前進',siteUrl:window.location.href,wish:wishText,contact:p.contact,category:fbCat});
   const[x,y]=center(btn);burst(x,y,36);fbRate=0;
   $('#fbBody').innerHTML='<div class="card empty" style="margin-top:6px"><div style="font-size:46px">🎉</div><h3 style="margin:6px 0">謝謝你！</h3><p>已送進宇智速共用許願池，我會認真看。'+(p.contact?'有消息第一個通知你。':'')+'</p><a class="btn wide" href="https://lin.ee/sp7xKD6" target="_blank" rel="noopener noreferrer" style="margin:8px 0;background:#06C755;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">💬 加宇智速官方 LINE</a><button class="btn ink wide" id="fbClose">好</button></div>';
   $('#fbClose').onclick=closeSheet;
