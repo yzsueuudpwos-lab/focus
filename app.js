@@ -309,7 +309,7 @@ async function sendFb(){const btn=$('#fbSend');if(btn.disabled)return;
  try{
   await window.YZSU_SHARED_WISH.submitWish({site:'小步前進',siteUrl:window.location.href,wish:wishText,contact:p.contact,category:fbCat});
   const[x,y]=center(btn);burst(x,y,36);fbRate=0;
-  $('#fbBody').innerHTML='<div class="card empty" style="margin-top:6px"><div style="font-size:46px">🎉</div><h3 style="margin:6px 0">謝謝你！</h3><p>已送進宇智速共用許願池，我會認真看。'+(p.contact?'有消息第一個通知你。':'')+'</p><a class="btn wide" href="https://lin.ee/sp7xKD6" target="_blank" rel="noopener noreferrer" style="margin:8px 0;background:#06C755;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">💬 加宇智速官方 LINE</a><button class="btn ink wide" id="fbClose">好</button></div>';
+  $('#fbBody').innerHTML=`<div class="card empty" style="margin-top:6px"><div style="font-size:46px">🎉</div><h3 style="margin:6px 0">${fbCat==='collab'?'收到你的合作洽談留言了！':'謝謝你！'}</h3><p>${fbCat==='collab'?'宇智速會盡快聯繫你。':'已送進宇智速共用許願池，我會認真看。'}+(fbCat!=='collab'&&p.contact?'有消息第一個通知你。':'')+</p><a class="btn wide" href="https://lin.ee/sp7xKD6" target="_blank" rel="noopener noreferrer" style="margin:8px 0;background:#06C755;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">💬 加宇智速官方 LINE</a><button class="btn ink wide" id="fbClose">好</button></div>`;
   $('#fbClose').onclick=closeSheet;
  }catch(e){btn.disabled=false;btn.textContent='送出';toast('送出失敗，請稍後再試，或直接點下方按鈕加官方 LINE');}}
 async function loadWishes(){const box=$('#wl');
